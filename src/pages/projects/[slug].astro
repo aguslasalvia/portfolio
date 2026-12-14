@@ -1,11 +1,9 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
-import TechBadge from '../../components/TechBadge.astro';
+import Nav from '../../components/Nav.astro';
 import GithubIcon from '../../components/icons/GithubIcon.astro';
-import ExternalLinkIcon from '../../components/icons/ExternalLinkIcon.astro';
 import { portfolio } from '../../data/portfolio';
+import { getTechIcon } from '../../utils/techIcons';
 
 export function getStaticPaths() {
   return portfolio.projects.map((project) => ({
@@ -15,188 +13,224 @@ export function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const images = project.images?.length ? project.images : project.image ? [project.image] : [];
+const images: string[] = 'images' in project && Array.isArray(project.images) && project.images.length
+  ? project.images
+  : project.image ? [project.image] : [];
+const i = portfolio.projects.findIndex(p => p.slug === project.slug);
+const next = portfolio.projects[(i + 1) % portfolio.projects.length];
+const year = new Date().getFullYear();
 ---
 
 <Layout title={`${project.title} | Agustin Lasalvia`}>
-  <Header />
-  <main class="project-page">
-    <div class="container">
-      <a href="/#projects" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-        Back to projects
-      </a>
+  <Nav />
+  <main class="container page">
+    <a href="/#projects" class="back">← All projects</a>
 
-      <div class="project-header">
-        <div class="title-row">
-          <div class="title-block">
-            <div class="route-bar">
-              <span class="method method-get">GET</span>
-              <span class="route-path">/projects/{project.slug}</span>
-            </div>
-            <h1>{project.title}</h1>
-          </div>
-          {'latest' in project && project.latest && <span class="latest-badge">Latest</span>}
-        </div>
-        <div class="project-links">
-          {project.github && (
-            <a href={project.github} target="_blank" rel="noopener" class="btn btn-outline">
-              <GithubIcon width={15} height={15} />
-              GitHub
-            </a>
-          )}
-          {project.demo && (
-            <a href={project.demo} target="_blank" rel="noopener" class="btn btn-primary">
-              <ExternalLinkIcon width={15} height={15} />
-              Live Demo
-            </a>
-          )}
+    <div class="bento">
+      <div class="tile head">
+        <h1 class="title">{project.title}</h1>
+        <p class="lead" set:html={project.description} />
+        <div class="actions">
+          {project.demo && <a href={project.demo} target="_blank" rel="noopener" class="btn btn-primary">Live demo ↗</a>}
+          {project.github && <a href={project.github} target="_blank" rel="noopener" class="btn"><GithubIcon width={15} height={15} /> Source code</a>}
         </div>
       </div>
 
-      <div class="tech-list">
-        {project.tech.map((t) => (
-          <TechBadge name={t} />
-        ))}
+      <div class="tile stack">
+        <p class="label">Built with</p>
+        <ul class="tech">
+          {project.tech.map(t => {
+            const icon = getTechIcon(t);
+            return (
+              <li>
+                <span class="tech-icon" style={icon.hex ? `color:#${icon.hex}` : undefined}>
+                  {<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d={icon.path} fill="currentColor" /></svg>}
+                </span>
+                {t}
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
-      <p class="project-description" set:html={project.longDescription ?? project.description} />
+      {images[0] && (
+        <figure class="tile shot">
+          <img src={images[0]} alt={`${project.title} screenshot`} />
+        </figure>
+      )}
 
-      {images.length > 0 && (
-        <div class={`gallery${images.length === 1 ? ' single' : ''}`}>
-          {images.map((img) => (
-            <div class="gallery-item">
-              <img src={img} alt={`${project.title} screenshot`} loading="lazy" />
-            </div>
-          ))}
+      {project.longDescription && (
+        <div class="tile story">
+          <p class="label">How it works</p>
+          <p set:html={project.longDescription} />
         </div>
       )}
+
+      {images.slice(1).map(img => (
+        <figure class="tile shot"><img src={img} alt={`${project.title} screenshot`} loading="lazy" /></figure>
+      ))}
+
+      <a href={`/projects/${next.slug}`} class="tile next">
+        <span class="label">Next project</span>
+        <span class="next-title">{next.title} <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </main>
-  <Footer />
+  <footer class="container footer">
+    <span>© {year} {portfolio.name}</span>
+    <a href={`mailto:${portfolio.contact.email}`}>{portfolio.contact.email}</a>
+  </footer>
 </Layout>
 
 <style>
-  .project-page {
-    padding-top: 8rem;
-    padding-bottom: 2rem;
-    min-height: 100vh;
+  .page {
+    padding-top: 12px;
   }
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    margin-bottom: 2rem;
-    transition: color 0.2s;
+  .back {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--text-2);
+    padding: 8px 0 16px;
   }
 
-  .back-link:hover {
-    color: var(--accent-light);
+  .back:hover {
+    color: var(--accent);
   }
 
-  .project-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
+  .head {
+    grid-column: span 8;
+    padding: clamp(24px, 4vw, 44px);
+    background:
+      radial-gradient(600px circle at 0% 0%, var(--accent-soft), transparent 55%),
+      var(--tile);
   }
 
-  .title-row {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  .title {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
   }
 
-  .title-block .route-bar {
-    margin-bottom: 0.4rem;
+  .lead {
+    margin-top: 18px;
+    color: var(--text-2);
+    font-size: 17px;
+    max-width: 60ch;
   }
 
-  .project-header h1 {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--text-primary);
-  }
-
-  .project-links {
-    display: flex;
-    gap: 0.6rem;
-    flex-shrink: 0;
-  }
-
-  .project-links .btn svg {
-    flex-shrink: 0;
-  }
-
-  .tech-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 1.75rem;
-  }
-
-  .project-description {
-    color: var(--text-secondary);
-    font-size: 1rem;
-    line-height: 1.75;
-    margin-bottom: 2.5rem;
-  }
-
-  .project-description :global(a) {
+  .lead :global(a),
+  .story :global(a) {
     color: var(--accent);
     text-decoration: underline;
-    text-underline-offset: 2px;
+    text-underline-offset: 3px;
   }
 
-  .project-description :global(a:hover) {
-    color: var(--accent-hover);
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 26px;
   }
 
-  .gallery {
+  .stack {
+    grid-column: span 4;
+  }
+
+  .tech {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tech li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    padding: 6px 12px 6px 8px;
+    border-radius: 999px;
+    background: var(--tile-2);
+    border: 1px solid var(--border);
+  }
+
+  .tech-icon {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-    padding-bottom: 4rem;
+    place-items: center;
+    width: 18px;
   }
 
-  .gallery.single {
-    grid-template-columns: 1fr;
+  .shot {
+    grid-column: 1 / -1;
+    padding: 10px;
   }
 
-  .gallery-item {
-    border: none;
-    border-radius: 20px;
-    overflow: hidden;
-    background: var(--bg-primary);
-    box-shadow:
-      inset 5px 5px 11px var(--neu-dark),
-      inset -4px -4px 10px var(--neu-light);
-  }
-
-  .gallery-item img {
+  .shot img {
+    border-radius: calc(var(--r) - 8px);
     width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
+    height: auto;
   }
 
-  @media (max-width: 640px) {
-    .project-page {
-      padding-top: 6.5rem;
-    }
+  .story {
+    grid-column: 1 / -1;
+    padding: clamp(24px, 4vw, 44px);
+  }
 
-    .project-header h1 {
-      font-size: 1.5rem;
-    }
+  .story p:not(.label) {
+    color: var(--text-2);
+    font-size: 16.5px;
+    line-height: 1.75;
+    max-width: 72ch;
+  }
 
-    .gallery {
-      grid-template-columns: 1fr;
-    }
+  .next {
+    grid-column: 1 / -1;
+    display: block;
+    transition: border-color 0.2s;
+  }
+
+  .next:hover {
+    border-color: var(--border-2);
+  }
+
+  .next .label {
+    margin-bottom: 6px;
+  }
+
+  .next-title {
+    font-size: clamp(24px, 3.5vw, 36px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .next-title span {
+    display: inline-block;
+    color: var(--accent);
+    transition: transform 0.2s;
+  }
+
+  .next:hover .next-title span {
+    transform: translateX(6px);
+  }
+
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 32px;
+    padding-bottom: 40px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .footer a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .head, .stack { grid-column: 1 / -1; }
   }
 </style>

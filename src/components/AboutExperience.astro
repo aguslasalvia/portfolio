@@ -1,0 +1,126 @@
+---
+import { portfolio } from '../data/portfolio';
+
+const [lead, ...rest] = portfolio.about;
+const jobs = portfolio.experience.map(j => ({ ...j, isCurrent: /present/i.test(j.period) }));
+---
+
+<section id="about" class="section container">
+  <div class="section-head">
+    <h2 class="section-title">About</h2>
+  </div>
+  <div class="bento">
+    <div class="tile about">
+      <p class="lead">{lead}</p>
+      <div class="rest">
+        {rest.map(p => <p>{p}</p>)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="experience" class="section container">
+  <div class="section-head">
+    <h2 class="section-title">Experience</h2>
+    <p class="section-sub">From fixing hardware at the university to building chatbot integrations at Heynow.</p>
+  </div>
+  <ol class="jobs">
+    {jobs.map(j => (
+      <li class={`tile job${j.isCurrent ? ' is-current' : ''}`}>
+        <div class="job-side">
+          <p class="job-period">{j.period}</p>
+          <p class="job-company">
+            {j.isCurrent && <span class="live-dot"></span>}
+            {j.company}
+          </p>
+          <p class="job-loc">{j.location}</p>
+        </div>
+        <div class="job-main">
+          <h3 class="job-title">{j.title}</h3>
+          <p class="job-desc">{j.description}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .about {
+    grid-column: 1 / -1;
+    padding: clamp(24px, 4vw, 44px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px 48px;
+  }
+
+  .lead {
+    font-size: clamp(20px, 2.4vw, 26px);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+
+  .rest p {
+    color: var(--text-2);
+    font-size: 15.5px;
+  }
+
+  .rest p + p {
+    margin-top: 14px;
+  }
+
+  .jobs {
+    list-style: none;
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .job {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 16px 40px;
+    padding: 28px;
+  }
+
+  .job.is-current {
+    border-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .job-period {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .job-company {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .job-loc {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .job-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+
+  .job-desc {
+    color: var(--text-2);
+    font-size: 15px;
+    max-width: 70ch;
+  }
+
+  @media (max-width: 860px) {
+    .about { grid-template-columns: 1fr; }
+    .job { grid-template-columns: 1fr; padding: 22px; }
+  }
+</style>

@@ -1,24 +1,18 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Skills from '../components/Skills.astro';
+import Nav from '../components/Nav.astro';
+import HeroBento from '../components/HeroBento.astro';
+import AboutExperience from '../components/AboutExperience.astro';
 import Projects from '../components/Projects.astro';
-import Experience from '../components/Experience.astro';
 import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
 ---
 
 <Layout title="Agustin Lasalvia | Full Stack Developer">
-  <Header />
+  <Nav />
   <main>
-    <Hero />
-    <About />
-    <Skills />
-    <Experience />
+    <HeroBento />
+    <AboutExperience />
     <Projects />
     <Contact />
   </main>
-  <Footer />
 </Layout>

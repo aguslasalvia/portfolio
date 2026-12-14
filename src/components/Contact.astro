@@ -1,146 +1,118 @@
 ---
-import { portfolio } from "../data/portfolio";
-import GithubIcon from "./icons/GithubIcon.astro";
-import LinkedInIcon from "./icons/LinkedInIcon.astro";
+import { portfolio } from '../data/portfolio';
+import GithubIcon from './icons/GithubIcon.astro';
+import LinkedInIcon from './icons/LinkedInIcon.astro';
+import InstagramIcon from './icons/InstagramIcon.astro';
+
+const { email, text } = portfolio.contact;
+const year = new Date().getFullYear();
 ---
 
-<section id="contact" class="contact">
-  <div class="contact-glow" aria-hidden="true"></div>
-  <div class="container">
-    <div class="contact-inner fade-in">
-      <div class="route-bar">
-        <span class="method method-post">POST</span>
-        <span class="route-path">/contact</span>
+<section id="contact" class="section container">
+  <div class="tile contact">
+    <div class="contact-text">
+      <h2 class="title">Let's work together</h2>
+      <p class="sub">{text}</p>
+    </div>
+    <div class="contact-actions">
+      <a href={`mailto:${email}`} class="email">{email}</a>
+      <div class="row">
+        <a href={`mailto:${email}`} class="btn btn-primary">Send an email</a>
+        <button class="btn" id="copyEmail" data-email={email}>Copy address</button>
       </div>
-      <h2 class="contact-heading">Let's build <span class="accent">something together</span></h2>
-      <p class="contact-text">{portfolio.contact.text}</p>
-
-      <a href={`mailto:${portfolio.contact.email}`} class="btn btn-primary email-btn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-        Say hello
-      </a>
-
-      <div class="divider" aria-hidden="true">// or find me on</div>
-
-      <div class="socials fade-in fade-in-delay-2">
-        <a href={portfolio.socials.github} target="_blank" rel="noopener" class="social-btn">
-          <GithubIcon width={17} height={17} />
-          GitHub
-        </a>
-        <a href={portfolio.socials.linkedin} target="_blank" rel="noopener" class="social-btn">
-          <LinkedInIcon width={17} height={17} />
-          LinkedIn
-        </a>
-        <a href={portfolio.socials.instagram} target="_blank" rel="noopener" class="social-btn">
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          Instagram
-        </a>
+      <div class="row socials">
+        <a href={portfolio.socials.github} target="_blank" rel="noopener" class="icon-btn" aria-label="GitHub"><GithubIcon width={17} height={17} /></a>
+        <a href={portfolio.socials.linkedin} target="_blank" rel="noopener" class="icon-btn" aria-label="LinkedIn"><LinkedInIcon width={17} height={17} /></a>
+        <a href={portfolio.socials.instagram} target="_blank" rel="noopener" class="icon-btn" aria-label="Instagram"><InstagramIcon width={17} height={17} /></a>
       </div>
     </div>
   </div>
 </section>
 
+<footer class="footer container">
+  <span>© {year} {portfolio.name}</span>
+  <span>{portfolio.location}</span>
+</footer>
+
+<script>
+  {
+    const btn = document.getElementById('copyEmail') as HTMLButtonElement | null;
+    btn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.email ?? '');
+        btn.textContent = 'Copied';
+      } catch {
+        btn.textContent = btn.dataset.email ?? '';
+      }
+      setTimeout(() => { btn.textContent = 'Copy address'; }, 2000);
+    });
+  }
+</script>
+
 <style>
   .contact {
-    position: relative;
-    overflow: hidden;
-    text-align: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 32px 48px;
+    align-items: end;
+    padding: clamp(28px, 5vw, 56px);
+    background:
+      radial-gradient(700px circle at 100% 100%, var(--accent-soft), transparent 60%),
+      var(--tile);
   }
 
-  .contact-glow {
-    position: absolute;
-    bottom: -20%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 600px;
-    height: 400px;
-    background: radial-gradient(ellipse, rgba(249, 115, 22, 0.08) 0%, transparent 70%);
-    pointer-events: none;
+  .title {
+    font-size: clamp(32px, 5vw, 54px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
   }
 
-  .contact-inner {
-    max-width: 580px;
-    margin: 0 auto;
+  .sub {
+    margin-top: 14px;
+    color: var(--text-2);
+    max-width: 44ch;
+  }
+
+  .email {
+    display: inline-block;
+    font-size: clamp(18px, 2.2vw, 24px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--border-2);
+    padding-bottom: 4px;
+    overflow-wrap: anywhere;
+    transition: color 0.2s, border-color 0.2s;
+  }
+
+  .email:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .row {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-  }
-
-  .contact-heading {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: var(--text-primary);
-  }
-
-  .contact-heading .accent {
-    color: var(--accent-light);
-  }
-
-  .contact-text {
-    color: var(--text-secondary);
-    font-size: 0.975rem;
-    line-height: 1.75;
-    margin-bottom: 2rem;
-    max-width: 420px;
-  }
-
-  .email-btn {
-    font-size: 0.95rem;
-    padding: 0.85rem 2rem;
-    margin-bottom: 2rem;
-  }
-
-  .divider {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--text-muted);
-    letter-spacing: 0.01em;
-    margin-bottom: 1.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .divider::before,
-  .divider::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-    width: 60px;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
   }
 
   .socials {
+    gap: 6px;
+  }
+
+  .footer {
     display: flex;
-    gap: 0.75rem;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-top: 32px;
+    padding-bottom: 40px;
+    font-size: 13.5px;
+    color: var(--muted);
   }
 
-  .social-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 500;
-    color: var(--text-muted);
-    border: none;
-    background: var(--bg-primary);
-    box-shadow:
-      4px 4px 9px var(--neu-dark),
-      -3px -3px 8px var(--neu-light);
-    padding: 0.55rem 1.1rem;
-    border-radius: 10px;
-    transition: color 0.2s, box-shadow 0.2s;
-  }
-
-  .social-btn:hover {
-    color: var(--text-primary);
-    box-shadow:
-      inset 3px 3px 7px var(--neu-dark),
-      inset -2px -2px 6px var(--neu-light);
+  @media (max-width: 860px) {
+    .contact { grid-template-columns: 1fr; }
   }
 </style>

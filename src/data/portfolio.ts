@@ -6,6 +6,12 @@ export const portfolio = {
   description: "Full Stack Developer, currently Support Developer at Heynow — building chatbot features and API integrations for channels like WhatsApp and Instagram. I also build systems with Node.js, Go, .NET, and Python, backed by 5+ years in IT support and freelance backend work.",
   cvLink: '/Agustin_Lasalvia_CV.pdf',
 
+  // Shown in the dashboard's "node info" and "currently" panels.
+  tagline: 'backend first',
+  focus: 'APIs · integrations · systems',
+  learning: 'Laravel (beta) + Go',
+  itSince: '2021-05',
+
   socials: {
     linkedin: 'https://www.linkedin.com/in/agustin-lasalvia/',
     github: 'https://github.com/AgusLasalvia',

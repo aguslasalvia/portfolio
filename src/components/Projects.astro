@@ -1,53 +1,278 @@
 ---
 import { portfolio } from '../data/portfolio';
-import ProjectsGrid from './react/ProjectsGrid';
+import { usesStack } from '../utils/stack';
+import GithubIcon from './icons/GithubIcon.astro';
 
-const count = portfolio.projects.length;
+const INITIAL = 5;
+
+const filters = ['Go', 'Node.js', 'C# / .NET', 'Python']
+  .map(name => ({
+    name,
+    label: name === 'C# / .NET' ? '.NET' : name,
+    count: portfolio.projects.filter(p => usesStack(p.tech, name)).length,
+  }))
+  .filter(f => f.count > 0);
+
+const projects = portfolio.projects.map(p => ({
+  ...p,
+  tags: filters.filter(f => usesStack(p.tech, f.name)).map(f => f.label).join('|'),
+  plain: p.description.replace(/<[^>]+>/g, ''),
+}));
 ---
 
-<section id="projects" class="projects">
-  <div class="container">
-    <div class="route-bar fade-in">
-      <span class="method method-get">GET</span>
-      <span class="route-path">/projects</span>
-    </div>
-
-    <div class="projects-heading fade-in fade-in-delay-1">
+<section id="projects" class="section container">
+  <div class="section-head">
+    <div>
       <h2 class="section-title">Projects</h2>
-      <p class="projects-sub">
-        {count} things I've shipped — from backend services to full-stack apps, solo and with teams.
-      </p>
+      <p class="section-sub">{projects.length} things I've built. Filter by the backend they run on.</p>
     </div>
-
-    <ProjectsGrid client:visible projects={portfolio.projects} />
+    <div class="filters" role="group" aria-label="Filter projects by backend">
+      <button class="filter is-active" data-filter="all" aria-pressed="true">All</button>
+      {filters.map(f => (
+        <button class="filter" data-filter={f.label} aria-pressed="false">{f.label}<span>{f.count}</span></button>
+      ))}
+    </div>
   </div>
+
+  <ul class="bento list" id="projectList">
+    {projects.map((p, i) => (
+      <li class={`tile card${i < 2 ? ' is-wide' : ''}`} data-tags={p.tags} data-extra={i >= INITIAL ? 'true' : undefined}>
+        <a href={`/projects/${p.slug}`} class="card-img" tabindex="-1" aria-hidden="true">
+          <img src={p.image} alt="" loading="lazy" />
+        </a>
+        <div class="card-body">
+          <h3 class="card-title"><a href={`/projects/${p.slug}`}>{p.title}</a></h3>
+          <p class="card-desc">{p.plain}</p>
+          <div class="card-tags">
+            {p.tech.slice(0, 4).map(t => <span class="chip">{t}</span>)}
+            {p.tech.length > 4 && <span class="chip">+{p.tech.length - 4}</span>}
+          </div>
+        </div>
+        <div class="card-foot">
+          <a href={`/projects/${p.slug}`} class="more">Details <span aria-hidden="true">→</span></a>
+          <span class="card-links">
+            {p.github && <a href={p.github} target="_blank" rel="noopener" class="icon-btn" aria-label={`${p.title} source code`}><GithubIcon width={15} height={15} /></a>}
+            {p.demo && (
+              <a href={p.demo} target="_blank" rel="noopener" class="icon-btn" aria-label={`${p.title} live demo`}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </a>
+            )}
+          </span>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  {projects.length > INITIAL && (
+    <div class="show-more">
+      <button class="btn" id="showAll">Show all {projects.length} projects</button>
+    </div>
+  )}
 </section>
 
+<script>
+  {
+    const list = document.getElementById('projectList');
+    const more = document.getElementById('showAll')?.parentElement;
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
+
+    buttons.forEach(btn => btn.addEventListener('click', () => {
+      const f = btn.dataset.filter ?? 'all';
+      buttons.forEach(b => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      list?.classList.toggle('is-filtered', f !== 'all');
+      list?.querySelectorAll<HTMLElement>('.card').forEach(card => {
+        card.hidden = f !== 'all' && !(card.dataset.tags ?? '').split('|').includes(f);
+      });
+      if (more) more.hidden = f !== 'all' || !!list?.classList.contains('show-all');
+    }));
+
+    document.getElementById('showAll')?.addEventListener('click', () => {
+      list?.classList.add('show-all');
+      if (more) more.hidden = true;
+    });
+  }
+</script>
+
 <style>
-  .projects-heading {
-    margin-bottom: 3rem;
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--tile);
   }
 
-  .section-title {
-    font-family: var(--font-display);
-    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    color: var(--text-primary);
-    margin-bottom: 0.6rem;
+  .filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    color: var(--text-2);
+    transition: color 0.2s, background 0.2s;
   }
 
-  .projects-sub {
-    color: var(--text-secondary);
-    font-size: 1rem;
-    max-width: 480px;
+  .filter span {
+    font-size: 11.5px;
+    color: var(--muted);
   }
 
-  .route-bar .method {
-    border: none;
-    background: var(--bg-primary);
-    box-shadow:
-      inset 2px 2px 5px var(--neu-dark),
-      inset -1px -1px 4px var(--neu-light);
+  .filter:hover {
+    color: var(--text);
+  }
+
+  .filter.is-active {
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .filter.is-active span {
+    color: inherit;
+    opacity: 0.6;
+  }
+
+  .list {
+    list-style: none;
+  }
+
+  .card {
+    grid-column: span 4;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .card.is-wide {
+    grid-column: span 6;
+  }
+
+  .is-filtered .card.is-wide {
+    grid-column: span 4;
+  }
+
+  .list:not(.show-all):not(.is-filtered) .card[data-extra],
+  .card[hidden] {
+    display: none;
+  }
+
+  .card:hover {
+    border-color: var(--border-2);
+    transform: translateY(-3px);
+  }
+
+  .card-img {
+    display: block;
+    margin: 10px 10px 0;
+    border-radius: calc(var(--r) - 8px);
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    background: var(--tile-2);
+    border: 1px solid var(--border);
+  }
+
+  .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 0.4s ease;
+  }
+
+  .card:hover .card-img img {
+    transform: scale(1.04);
+  }
+
+  .card-body {
+    padding: 18px 20px 0;
+    flex: 1;
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .is-wide .card-title {
+    font-size: 22px;
+  }
+
+  .card-desc {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 14px 14px 20px;
+  }
+
+  .more {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .more span {
+    display: inline-block;
+    transition: transform 0.2s;
+  }
+
+  .card:hover .more span {
+    transform: translateX(3px);
+  }
+
+  .card-links {
+    display: flex;
+    gap: 6px;
+  }
+
+  .card-links .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .show-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+  }
+
+  .show-more[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .card,
+    .card.is-wide,
+    .is-filtered .card.is-wide { grid-column: span 6; }
+  }
+
+  @media (max-width: 600px) {
+    .card,
+    .card.is-wide,
+    .is-filtered .card.is-wide { grid-column: 1 / -1; }
   }
 </style>

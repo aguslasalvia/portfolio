@@ -1,0 +1,120 @@
+---
+import { portfolio } from '../data/portfolio';
+
+const links = [
+  { label: 'About', href: '/#about' },
+  { label: 'Experience', href: '/#experience' },
+  { label: 'Projects', href: '/#projects' },
+  { label: 'Contact', href: '/#contact' },
+];
+---
+
+<header class="nav-wrap">
+  <nav class="nav container">
+    <a href="/" class="brand">
+      <span class="mark">AL</span>
+      <span class="brand-name">{portfolio.name}</span>
+    </a>
+    <div class="links">
+      {links.map(l => <a href={l.href}>{l.label}</a>)}
+    </div>
+    <div class="actions">
+      <button class="icon-btn theme" id="themeToggle" aria-label="Toggle theme">
+        <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <a href={portfolio.cvLink} class="btn btn-primary cv" download>Resume</a>
+    </div>
+  </nav>
+</header>
+
+<script>
+  document.getElementById('themeToggle')?.addEventListener('click', () => {
+    const light = document.documentElement.classList.toggle('light');
+    localStorage.setItem('theme', light ? 'light' : 'dark');
+  });
+</script>
+
+<style>
+  .nav-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 68px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .links {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--tile);
+  }
+
+  .links a {
+    font-size: 14px;
+    color: var(--text-2);
+    padding: 6px 14px;
+    border-radius: 999px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .links a:hover {
+    color: var(--text);
+    background: var(--tile-2);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .theme .sun { display: none; }
+  :global(.light) .theme .sun { display: block; }
+  :global(.light) .theme .moon { display: none; }
+
+  .cv {
+    min-height: 40px;
+  }
+
+  @media (max-width: 760px) {
+    .links { display: none; }
+  }
+
+  @media (max-width: 400px) {
+    .brand-name { display: none; }
+  }
+</style>
