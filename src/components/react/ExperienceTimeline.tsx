@@ -44,15 +44,24 @@ export default function ExperienceTimeline({ experiences }: { experiences: Exper
 
       {experiences.map((exp, i) => (
         <div className="tl-item" key={i}>
-          <div className="tl-sticky-col">
-            <span className={`tl-dot${exp.isCurrent ? ' is-current' : ''}`} aria-hidden="true" />
-            <span className="tl-period">{exp.period}</span>
-          </div>
-          <div className="tl-content">
-            <h3 className="tl-title">{exp.title}</h3>
-            <p className="tl-company">{exp.company} · {exp.location}</p>
+          <span className={`tl-dot${exp.isCurrent ? ' is-current' : ''}`} aria-hidden="true" />
+          <article className={`tl-content${exp.isCurrent ? ' is-current' : ''}`}>
+            <header className="tl-header">
+              <div className="tl-heading">
+                <h3 className="tl-title">{exp.title}</h3>
+                <p className="tl-company">
+                  <span className="tl-company-name">{exp.company}</span>
+                  <span className="tl-sep" aria-hidden="true">·</span>
+                  <span className="tl-location">{exp.location}</span>
+                </p>
+              </div>
+              <span className="tl-period">
+                {exp.isCurrent && <span className="tl-live" aria-hidden="true" />}
+                {exp.period}
+              </span>
+            </header>
             <p className="tl-description">{exp.description}</p>
-          </div>
+          </article>
         </div>
       ))}
     </div>

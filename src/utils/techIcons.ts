@@ -36,6 +36,8 @@ const slugMap: Record<string, string> = {
   'FastAPI': 'fastapi',
   'Bun': 'bun',
   'Tailwind CSS': 'tailwindcss',
+  'Jira': 'jira',
+  'REST APIs': 'openapiinitiative',
 };
 
 // Override near-black brand colors so they're visible on dark backgrounds

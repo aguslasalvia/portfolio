@@ -3,7 +3,7 @@ export const portfolio = {
   title: 'Full Stack Developer',
   location: 'Montevideo, Uruguay',
   greeting: 'Hola, soy',
-  description: "Full Stack Developer building APIs and systems across Node.js, Go, .NET, and Python, now going deeper into frontend development with React — backed by 5+ years in IT support and 1 year of freelance backend development.",
+  description: "Full Stack Developer, currently Support Developer at Heynow — building chatbot features and API integrations for channels like WhatsApp and Instagram. I also build systems with Node.js, Go, .NET, and Python, backed by 5+ years in IT support and freelance backend work.",
   cvLink: '/Agustin_Lasalvia_CV.pdf',
 
   socials: {
@@ -40,6 +40,8 @@ export const portfolio = {
       { name: 'SQLite' },
       { name: 'Git' },
       { name: 'Linux' },
+      { name: 'REST APIs' },
+      { name: 'Jira' },
     ],
   },
 
