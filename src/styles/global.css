@@ -59,10 +59,28 @@ html {
 
 body {
   font: 16px/1.6 var(--font);
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 520px at 50% -140px, var(--accent-soft), transparent 70%),
+    radial-gradient(900px 900px at 0% 30%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 70%),
+    radial-gradient(900px 900px at 100% 70%, color-mix(in srgb, var(--accent) 4%, transparent), transparent 70%),
+    var(--bg);
   color: var(--text);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Big monitors: scale the whole page up so it doesn't sit tiny in the
+   middle. Media queries use real pixels, so phones and laptops are untouched. */
+@media (min-width: 2000px) {
+  html { zoom: 1.2; }
+}
+
+@media (min-width: 2600px) {
+  html { zoom: 1.4; }
+}
+
+@media (min-width: 3600px) {
+  html { zoom: 1.65; }
 }
 
 a {

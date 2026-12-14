@@ -35,7 +35,9 @@ const { title } = Astro.props;
     const tile = (e.target as HTMLElement).closest?.('.tile') as HTMLElement | null;
     if (!tile) return;
     const r = tile.getBoundingClientRect();
-    tile.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    tile.style.setProperty('--my', `${e.clientY - r.top}px`);
+    // On big screens the page is zoomed; convert screen px to the tile's own px.
+    const s = r.width ? tile.offsetWidth / r.width : 1;
+    tile.style.setProperty('--mx', `${(e.clientX - r.left) * s}px`);
+    tile.style.setProperty('--my', `${(e.clientY - r.top) * s}px`);
   });
 </script>
