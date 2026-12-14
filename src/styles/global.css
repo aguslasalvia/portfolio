@@ -69,19 +69,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Big monitors: scale the whole page up so it doesn't sit tiny in the
-   middle. Media queries use real pixels, so phones and laptops are untouched. */
-@media (min-width: 2000px) {
-  html { zoom: 1.2; }
-}
-
-@media (min-width: 2600px) {
-  html { zoom: 1.4; }
-}
-
-@media (min-width: 3600px) {
-  html { zoom: 1.65; }
-}
+/* Wide screens look exactly like 1080p: same size, same 1160px column. */
 
 a {
   color: inherit;
@@ -114,7 +102,8 @@ img {
 .container {
   max-width: var(--wide);
   margin: 0 auto;
-  padding: 0 max(4vw, 16px);
+  /* Capped so wide screens don't get extra side padding. */
+  padding: 0 clamp(16px, 4vw, 40px);
 }
 
 /* ---------- Tiles ---------- */
