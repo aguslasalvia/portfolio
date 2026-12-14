@@ -24,8 +24,14 @@ const links = [
         <svg class="sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
       <a href={portfolio.cvLink} class="btn btn-primary cv" download>Resume</a>
+      <button class="icon-btn menu-btn" id="menuToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
     </div>
   </nav>
+  <div class="mobile-menu container" id="mobileMenu" hidden>
+    {links.map(l => <a href={l.href}>{l.label}</a>)}
+  </div>
 </header>
 
 <script>
@@ -33,6 +39,19 @@ const links = [
     const light = document.documentElement.classList.toggle('light');
     localStorage.setItem('theme', light ? 'light' : 'dark');
   });
+
+  const menuBtn = document.getElementById('menuToggle');
+  const menu = document.getElementById('mobileMenu');
+  const setMenu = (open: boolean) => {
+    if (!menuBtn || !menu) return;
+    menu.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  };
+  menuBtn?.addEventListener('click', () => setMenu(menu?.hidden ?? false));
+  menu?.addEventListener('click', e => { if ((e.target as Element).closest('a')) setMenu(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 </script>
 
 <style>
@@ -110,8 +129,49 @@ const links = [
     min-height: 40px;
   }
 
+  /* Mobile menu */
+  .menu-btn { display: none; }
+
+  .bars {
+    display: grid;
+    gap: 5px;
+    width: 16px;
+  }
+
+  .bars span {
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.2s;
+  }
+
+  .menu-btn[aria-expanded='true'] .bars span:first-child { transform: translateY(3.5px) rotate(45deg); }
+  .menu-btn[aria-expanded='true'] .bars span:last-child { transform: translateY(-3.5px) rotate(-45deg); }
+
+  .mobile-menu {
+    display: grid;
+    gap: 4px;
+    padding-top: 4px;
+    padding-bottom: 14px;
+  }
+
+  .mobile-menu[hidden] { display: none; }
+
+  .mobile-menu a {
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--tile);
+    color: var(--text-2);
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .mobile-menu a:active { color: var(--text); background: var(--tile-2); }
+
   @media (max-width: 760px) {
     .links { display: none; }
+    .menu-btn { display: grid; }
   }
 
   @media (max-width: 400px) {
