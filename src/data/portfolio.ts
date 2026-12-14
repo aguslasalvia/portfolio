@@ -16,6 +16,7 @@ export const portfolio = {
     "I'm a Full Stack Developer with a passion for building and solving problems. I started out on the backend, and I enjoy designing systems that are clean, reliable, and maintainable.",
     'My experience spans web applications built with Node.js, Go, .NET, and Python. I like tackling complex backend challenges and continuously learning new tools.',
     "I'm now leaning further into the frontend world, learning React in depth — I've built some projects by hand end to end, and on others I pair with Claude to design and build the UI while I focus on the backend, architecture, and deployment.",
+    "I'm currently learning the new version of Laravel (still in beta) alongside Go, so I can deliver complete Full Stack applications end to end.",
     "Above all, I'm driven by a constant desire to keep learning. Especially in an era shaped by AI, I believe staying curious and adaptable is just as important as any technical skill.",
   ],
 
@@ -44,9 +45,16 @@ export const portfolio = {
 
   experience: [
     {
-      title: 'IT Technician',
+      title: 'Support Developer Jr',
+      company: 'Heynow',
+      period: 'Oct 2026 – Present',
+      location: 'Montevideo, Uruguay',
+      description: 'Second-level technical support focused on platform stability and a great client experience, resolving requests within defined SLAs. Investigate and resolve client requests through Jira, and develop in JavaScript: bug fixing, testing, and building chatbot features (menus, flows, and more) across channels such as WhatsApp and Instagram. Consume REST APIs and integrate with client systems to enhance chatbot performance, analyze reports and logs to identify root causes, and create and test HSM templates. Also handle ongoing client communication and training sessions, migrate solutions to new technologies, and write technical documentation for knowledge sharing.'
+    },
+    {
+      title: 'IT Support Technician',
       company: 'UDELAR',
-      period: '2021 – Present',
+      period: 'May 2021 – Oct 2026',
       location: 'Montevideo, Uruguay',
       description: 'Configure and install hardware and software on university devices. Ensure proper maintenance and repair of all IT equipment and accessories, including routers and printers. Additionally developed specific internal web services for the university using Go and Node.js.'
     },
